@@ -3,14 +3,14 @@ require ('dotenv').config();
 
 
 // mysql 모듈 불러오기 
-const mysql = require('mysql/promise');
+const mysql = require('mysql2/promise');
 
 // DB 연결 설정
 const dbConfig = {
-    host: Process.env.DBHOST,
-    user: Process.env.DBUSER,
-    password: Process.env.DBPASSWD,
-    database: Process.env.DATABASE,
+    host: process.env.DBHOST,
+    user: process.env.DBUSER,
+    password: process.env.DBPASSWD,
+    database: process.env.DATABASE,
     connectionlimit: 5
 };
 
