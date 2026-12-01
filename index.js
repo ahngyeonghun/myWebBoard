@@ -4,6 +4,9 @@ require ('dotenv').config();
 // express 모듈
 const express = require('express');
 
+// crypto 모듈
+const crypto = require('crypto');
+
 // path 모듈
 const path = require ('path');
 
@@ -29,8 +32,21 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json()); // application/jasion 파싱
 app.use(express.urlencoded({extends:true})); // application/x-www-form-urlencoded 파싱
 
-// 라우터 미들웨어 드록
+// 세션 설정
+const session = require('express-session');
+app.use(session({
+    secret: crypto.randomBytes(32).toString('hex'),
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        maxAge: 1000*60*60*24
+    }
+
+}));
+
+// 라우터 미들웨어 등록
 app.use('/users', require('./routes/userRoutes'));
+app.use('/board', require('./routes/boardRoutes'));
 
 
 // 서버 실행
