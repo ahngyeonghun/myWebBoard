@@ -15,7 +15,7 @@ router.route('/write')
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
     //  mysql 모듈 불러오기
-    const dbConn = require('../db/dbConnect')
+    const dbConn = require('../db/dbConnect');
     // 글 등록
     try{
         let sql = `insert into board values(NULL, '${userid}', '${title}', '${content}',0,now(),'')`;

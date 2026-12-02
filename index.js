@@ -30,7 +30,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // 바디파서
 app.use(express.json()); // application/jasion 파싱
-app.use(express.urlencoded({extends:true})); // application/x-www-form-urlencoded 파싱
+app.use(express.urlencoded({extended:true})); // application/x-www-form-urlencoded 파싱
 
 // 세션 설정
 const session = require('express-session');
