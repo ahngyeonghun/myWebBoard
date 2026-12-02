@@ -18,7 +18,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 app.get('/', (req,res) => {
     res.status(200);
-    res.send('myWeBoard');
+    res.send('myWebBoard');
 });
 
 // 뷰 엔진 설정
