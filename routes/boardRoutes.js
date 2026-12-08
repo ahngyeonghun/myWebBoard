@@ -131,5 +131,27 @@ let idx = req.params.idx;
 
     }
 });
+// 글 삭제
+router.route('/del/: idx')
+.get(async (req, res)=>{
+    let idx = req.params.idx;
+    return res.render('del');
+})
+.post(async (req, res)=>{
+    let idx = req.params.idx;
+
+    //  mysql 모듈 불러오기
+    const dbConn = require('../db/dbConnect');
+    // 글 삭제
+    try{
+        let sql = `delete board whrere idx = ${idx}`;
+        let [results] = await dbConn.query(sql);
+        return res.render('del_res', {error:false});
+    } catch(err) {
+        console.error('업데이트 쿼리 실행 오류:', err);
+        return res.render('del_res',{error:true});
+
+    }
+});
 
 module.exports = router;
