@@ -18,13 +18,13 @@
             <th>작성일</th>
             <th>조회</th>
         </tr>
-        <% for(let i = 0 ; i < rows.lenghth ; i++ ) {
+        <% for(let i = 0 ; i < rows.length ; i++ ) {
             let row = rows[i];
         %>
         <tr>
             <td><%= row.idx %></td>
             <td><%= row.userid %></td>
-            <td><%= row.title %></td>
+            <td><a href="/board/view/<%= row.idx %>"<%= row.title %></td>
             <td><%= row.reg_date %></td>
             <td><%= row.hit %></td>
         </tr>
