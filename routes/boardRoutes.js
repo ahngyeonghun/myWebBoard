@@ -55,7 +55,7 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
     }
     // 페이지 글 목록 조회
     try{
-        let sqp = `select idx, userid, title, reg_date, hit from board oder by idx desc limit ${offset}, ${pageCount} `;
+        let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount} `;
         let [rows] = await dbConn.query(sql);
         return res.render('list', {rows: rows, page: page, totalPage : totalPage});
 

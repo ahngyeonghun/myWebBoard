@@ -18,7 +18,7 @@
             <th>작성일</th>
             <th>조회</th>
         </tr>
-        <% for(let i = 0 ; i < rows. lenghth ; i++ ) {
+        <% for(let i = 0 ; i < rows.lenghth ; i++ ) {
             let row = rows[i];
         %>
         <tr>
@@ -31,9 +31,10 @@
        <% } %>
     </table>
     <%
-        let prev = page -1;
-        let next = page +1;
+        let prev = Number(page) -1;
+        let next = Number(page) +1;
     %>
+
     <table>
         <tr>
             <td>
