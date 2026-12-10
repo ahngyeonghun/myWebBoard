@@ -67,7 +67,7 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
 
 });
 // 글 보기
-router.route(`/ciew/:idx`)
+router.route(`/view/:idx`)
 .get(async (req, res)=>{
     let idx = req.params.idx;
     // db 연결
@@ -84,7 +84,7 @@ router.route(`/ciew/:idx`)
         if(rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다.');//시간이 부족해서 템플릿 처리 안함
         
         // 줄바꿈 처리
-        rows[0]. content = nl12br(row[0].content);
+        rows[0].content = nl12br(rows[0].content);
         return res.render('view', { row: rows[0]});
     }catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
@@ -93,7 +93,7 @@ router.route(`/ciew/:idx`)
 
 });
 // 글 수정
-router.route('/edit/:idex')
+router.route('/edit/:idx')
 .get(async (req, res)=>{
 let idx = req.params.idx;
     // db 연결
@@ -122,17 +122,17 @@ let idx = req.params.idx;
     const dbConn = require('../db/dbConnect');
     // 글 수정
     try{
-        let sql = `update board set title='${title}', '${content}' whrere idx = ${idx}`;
+        let sql = `update board set title='${title}', content='${content}' where idx = ${idx}`;
         let [results] = await dbConn.query(sql);
-        return res.render('eidt_res', {error:false});
+        return res.render('edit_res', {error:false});
     } catch(err) {
         console.error('업데이트 쿼리 실행 오류:', err);
-        return res.render('eidt_res',{error:true});
+        return res.render('edit_res',{error:true});
 
     }
 });
 // 글 삭제
-router.route('/del/: idx')
+router.route('/del/:idx')
 .get(async (req, res)=>{
     let idx = req.params.idx;
     return res.render('del');
@@ -144,7 +144,7 @@ router.route('/del/: idx')
     const dbConn = require('../db/dbConnect');
     // 글 삭제
     try{
-        let sql = `delete board whrere idx = ${idx}`;
+        let sql = `delete from board where idx = ${idx}`;
         let [results] = await dbConn.query(sql);
         return res.render('del_res', {error:false});
     } catch(err) {
