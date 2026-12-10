@@ -6,11 +6,11 @@
     <title>글삭제</title>
 </head>
 <body>
-    <h1>글수정</h1>
-    <% if( ㄷeror ) { %>
+    <h1>글삭제</h1>
+    <% if( error ) { %>
         <p style="color: red;"> 글 삭제 오류 입니다. </p>
         <button onclick="history.go(-1)">돌아가기</button>
-    <% 딘ㄷ { %>
+    <% } else { %>
         <p style="color: green;"> 글이 삭제되었습니다. </p>
         <button onclick="location.href='/board/list'">목록</button>
     <% } %>
