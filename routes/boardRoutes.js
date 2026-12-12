@@ -15,6 +15,14 @@ router.use((req,res,next)=>{
     next();
 });
 
+// 주소로 들어온 번호(글번호, 페이지)를 숫자로 바꾼다
+// 0 이상의 정수가 아니면 (예: abc, 1.5, 3 or idx=7) -1 을 돌려준다
+function toNumber(value) {
+    let num = Number(value);
+    if( Number.isInteger(num) && num >= 0 ) return num;
+    return -1;
+}
+
 //라우팅 설정
 router.route('/write')
 .get((req,res)=>{
@@ -86,7 +94,9 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
 // 글 보기
 router.route(`/view/:idx`)
 .get(async (req, res)=>{
-    let idx = req.params.idx;
+    let idx = toNumber(req.params.idx);
+    // 글번호가 숫자가 아니면 SQL 을 실행하지 않는다
+    if( idx < 0 ) return res.status(400).send('글이 존재하지 않습니다.');
     // db 연결
     let dbConn = require('../db/dbConnect');
     
@@ -96,8 +106,13 @@ router.route(`/view/:idx`)
     }
 
     try{
-        let sql = `select * from board where idx = ${idx}`;
-        let [rows] = await dbConn.query(sql);
+        // 조회수 올리기 : 글쓴이가 아닐 때만 1 올린다
+        // 글을 읽기 전에 먼저 올려야 늘어난 조회수가 이 화면에 바로 보인다
+        let hitSql = `update board set hit = hit + 1 where idx = ? and userid != ?`;
+        await dbConn.query(hitSql, [idx, req.session.userid]);
+        // 글 읽기
+        let sql = `select * from board where idx = ?`;
+        let [rows] = await dbConn.query(sql, [idx]);
         if(rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다.');//시간이 부족해서 템플릿 처리 안함
         
         // 줄바꿈 처리
