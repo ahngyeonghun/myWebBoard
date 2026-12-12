@@ -1,0 +1,9 @@
+<%# 공통 머리말 : 모든 화면의 body 맨 위에 include 로 넣는다 %>
+<%# loginId, loginName 은 index.js 에서 세션 값을 넣어 준 것 (로그인 전에는 비어 있다) %>
+<div class="header">
+    <a href="/">myWebBoard</a>
+    <% if( loginId ) { %>
+        <span><%= loginName %>(<%= loginId %>)님</span>
+        <a href="/users/logout">[로그아웃]</a>
+    <% } %>
+</div>
