@@ -23,6 +23,31 @@ function toNumber(value) {
     return -1;
 }
 
+// 작성자 검사 : 수정(GET, POST)과 삭제(GET, POST) 네 곳에서 똑같이 부른다
+// 통과하면 그 글(row)을 돌려준다
+// 통과하지 못하면 안내 화면(msg.ejs)을 보내고 null 을 돌려준다 → 부른 쪽은 바로 return 한다
+async function checkWriter(req, res) {
+    // 1. 글번호가 0 이상의 정수인지
+    let idx = toNumber(req.params.idx);
+    if( idx < 0 ) {
+        res.render('msg', {message: '글이 존재하지 않습니다.'});
+        return null;
+    }
+    // 2. 그 글이 있는지
+    let dbConn = require('../db/dbConnect');
+    let [rows] = await dbConn.query(`select * from board where idx = ?`, [idx]);
+    if( rows.length == 0 ) {
+        res.render('msg', {message: '글이 존재하지 않습니다.'});
+        return null;
+    }
+    // 3. DB 에 저장된 작성자와 로그인한 아이디가 같은지 (요청에 들어온 userid 는 믿지 않는다)
+    if( rows[0].userid != req.session.userid ) {
+        res.render('msg', {message: '작성자만 수정·삭제할 수 있습니다.'});
+        return null;
+    }
+    return rows[0];
+}
+
 //라우팅 설정
 router.route('/write')
 .get((req,res)=>{
@@ -96,7 +121,7 @@ router.route(`/view/:idx`)
 .get(async (req, res)=>{
     let idx = toNumber(req.params.idx);
     // 글번호가 숫자가 아니면 SQL 을 실행하지 않는다
-    if( idx < 0 ) return res.status(400).send('글이 존재하지 않습니다.');
+    if( idx < 0 ) return res.render('msg', {message: '글이 존재하지 않습니다.'});
     // db 연결
     let dbConn = require('../db/dbConnect');
     
@@ -113,7 +138,7 @@ router.route(`/view/:idx`)
         // 글 읽기
         let sql = `select * from board where idx = ?`;
         let [rows] = await dbConn.query(sql, [idx]);
-        if(rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다.');//시간이 부족해서 템플릿 처리 안함
+        if(rows.length == 0 ) return res.render('msg', {message: '글이 존재하지 않습니다.'});// 안내 화면(msg.ejs)으로 보여 준다
         
         // 줄바꿈 처리
         rows[0].content = nl12br(rows[0].content);
@@ -128,15 +153,13 @@ router.route(`/view/:idx`)
 router.route('/edit/:idx')
 .get(async (req, res)=>{
 let idx = req.params.idx;
-    // db 연결
-    let dbConn = require('../db/dbConnect');
 
     try{
-        let sql = `select * from board where idx = ${idx}`;
-        let [rows] = await dbConn.query(sql);
-        if(rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다.');//시간이 부족해서 템플릿 처리 안함
+        // 작성자 검사 (통과하지 못하면 안내 화면이 이미 나갔으므로 여기서 끝낸다)
+        let row = await checkWriter(req, res);
+        if( !row ) return;
         
-        return res.render('edit', { row: rows[0]});
+        return res.render('edit', { row: row});
     }catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
         return res.status(400).send('글 조회 오류');
@@ -145,18 +168,22 @@ let idx = req.params.idx;
 .post(async (req, res)=>{
     // 글 번호 파라메터
     let idx = req.params.idx;
-    // post data 얻기
-    const {userid, title, content} = req.body;
-    if( !userid || !title || !content) {
+    // post data 얻기 (작성자는 받지 않는다. 작성자는 DB 에 저장된 값으로 확인한다)
+    const {title, content} = req.body;
+    if( !title || !content) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
     //  mysql 모듈 불러오기
     const dbConn = require('../db/dbConnect');
     // 글 수정
     try{
-        let sql = `update board set title='${title}', content='${content}' where idx = ${idx}`;
-        let [results] = await dbConn.query(sql);
-        return res.render('edit_res', {error:false});
+        // 작성자 검사
+        let row = await checkWriter(req, res);
+        if( !row ) return;
+        let sql = `update board set title=?, content=? where idx = ?`;
+        let [results] = await dbConn.query(sql, [title, content, row.idx]);
+        // 수정에 성공하면 게시판 목록으로 이동
+        return res.redirect('/board/list');
     } catch(err) {
         console.error('업데이트 쿼리 실행 오류:', err);
         return res.render('edit_res',{error:true});
@@ -167,7 +194,15 @@ let idx = req.params.idx;
 router.route('/del/:idx')
 .get(async (req, res)=>{
     let idx = req.params.idx;
-    return res.render('del');
+    try{
+        // 작성자 검사 : 작성자가 아니면 삭제 확인 화면도 보여 주지 않는다
+        let row = await checkWriter(req, res);
+        if( !row ) return;
+        return res.render('del');
+    }catch(err) {
+        console.error(`${idx} 글번호 조회 오류:`, err);
+        return res.status(400).send('글 조회 오류');
+    }
 })
 .post(async (req, res)=>{
     let idx = req.params.idx;
@@ -176,9 +211,13 @@ router.route('/del/:idx')
     const dbConn = require('../db/dbConnect');
     // 글 삭제
     try{
-        let sql = `delete from board where idx = ${idx}`;
-        let [results] = await dbConn.query(sql);
-        return res.render('del_res', {error:false});
+        // 작성자 검사
+        let row = await checkWriter(req, res);
+        if( !row ) return;
+        let sql = `delete from board where idx = ?`;
+        let [results] = await dbConn.query(sql, [row.idx]);
+        // 삭제에 성공하면 게시판 목록으로 이동
+        return res.redirect('/board/list');
     } catch(err) {
         console.error('업데이트 쿼리 실행 오류:', err);
         return res.render('del_res',{error:true});
