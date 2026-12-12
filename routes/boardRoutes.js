@@ -23,18 +23,22 @@ router.route('/write')
 })
 .post(async(req,res)=>{
  // post data 얻기
-    const {userid, title, content} = req.body;
-    if( !userid || !title || !content) {
+    const {title, content} = req.body;
+    // 작성자는 입력받지 않고 세션에 있는 로그인 아이디를 쓴다
+    const userid = req.session.userid;
+    if( !title || !content) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
     //  mysql 모듈 불러오기
     const dbConn = require('../db/dbConnect');
     // 글 등록
     try{
-        let sql = `insert into board values(NULL, '${userid}', '${title}', '${content}',0,now(),'')`;
-        let [results] = await dbConn.query(sql);
+        // 값은 ? 자리에 따로 넘긴다 (제목이나 내용에 작은따옴표가 있어도 등록된다)
+        let sql = `insert into board values(NULL, ?, ?, ?,0,now(),'')`;
+        let [results] = await dbConn.query(sql, [userid, title, content]);
         console.log('글 등록 성공:', results);
-        return res.render('write_res', {error:false});
+        // 등록에 성공하면 게시판 목록으로 이동
+        return res.redirect('/board/list');
     } catch(err) {
         console.error('쿼리 실행 오류:', err);
         return res.status(400).send('쿼리 실행 오류');
