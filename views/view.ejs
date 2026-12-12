@@ -34,10 +34,13 @@
             </tr>
         </table>
         <table>
+            <%# 글쓴이에게만 [수정][삭제] 를 보여 준다 (loginId 는 로그인한 아이디) %>
+            <% if( row.userid == loginId ) { %>
             <tr>
                 <td width="50%"><a href="/board/edit/<%= row.idx %>">[수정]</a></td>
                 <td><a href="/board/del/<%= row.idx %>">[삭제]</a></td>
             </tr>
+            <% } %>
             <tr>
                 <td colspan="2"><a href="/board/list">[목록]</a></td>
             </tr>
