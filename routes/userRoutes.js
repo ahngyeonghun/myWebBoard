@@ -59,8 +59,9 @@ router.route('/login')
     const dbConn = require('../db/dbConnect');
     //  사용자 확인
     try{
-        let sql =`select * from user where userid='${userid}' and passwd=password('${passwd}')`;
-        let [rows] = await dbConn.query(sql);
+        // 값은 SQL 문장에 직접 넣지 않고 ? 자리에 따로 넘긴다 (작은따옴표가 들어와도 SQL 이 깨지지 않는다)
+        let sql =`select * from user where userid=? and passwd=password(?)`;
+        let [rows] = await dbConn.query(sql, [userid, passwd]);
         if( rows.length == 0) {
             console.error('로그인 오류')
             return res.render('login_res', {error : true, msg: '아이디 또는 비밀번호가 일치하지 않습니다.' });
@@ -69,14 +70,24 @@ router.route('/login')
         let name = rows[0].name;
 
         // 세션에 인증 정보 저장
-        req.session.userid = userid;
+        // 입력한 값이 아니라 DB 에 저장된 아이디를 넣는다 (대소문자가 가입할 때와 같게)
+        req.session.userid = rows[0].userid;
         req.session.name = name;
 
-        return res.render('login_res', {error: false, name: name});
+        // 로그인에 성공하면 게시판 목록으로 이동
+        return res.redirect('/board/list');
     } catch(err) {
         console.error('쿼리 실행 오류:', err);
         return res.status(400).send('쿼리 실행 오류');
     }
+});
+
+// 로그아웃 : 세션을 지우고 로그인 페이지로 이동
+router.route('/logout')
+.get((req,res)=>{
+    req.session.destroy(()=>{
+        res.redirect('/users/login');
+    });
 });
 
 router.route('/info')

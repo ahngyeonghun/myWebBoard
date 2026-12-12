@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>회원가입</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+    <%- include('header') %>
     <h1>회원가입</h1>
     <form name="reg" action="" method="post">
         <table>
@@ -30,5 +32,6 @@
             </tr>
         </table>
     </form>
+    <p>이미 회원이면 <a href="/users/login">로그인</a></p>
 </body>
 </html>

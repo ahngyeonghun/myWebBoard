@@ -39,6 +39,13 @@ app.use(session({
 
 }));
 
+// 모든 화면(ejs)에서 로그인 정보를 쓸 수 있게 넣어 둔다 (공통 머리말 header.ejs 에서 사용)
+app.use((req,res,next)=>{
+    res.locals.loginId = req.session.userid;
+    res.locals.loginName = req.session.name;
+    next();
+});
+
 // 첫 화면 : 로그인 되어 있으면 게시판 목록, 아니면 로그인 페이지로 이동
 // (세션을 읽어야 하므로 세션 설정 아래에 둔다)
 app.get('/', (req,res) => {
