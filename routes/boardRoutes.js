@@ -2,6 +2,19 @@
 const express = require('express');
 // 라우터 생성
 const router = express.Router();
+
+// 로그인 검사 : /board 아래의 모든 주소(GET, POST)에서 가장 먼저 실행된다
+router.use((req,res,next)=>{
+    // 브라우저가 게시판 화면을 저장해 두지 않게 한다 (뒤로 가기 때 옛 화면이 나오지 않도록)
+    res.set('Cache-Control', 'no-store');
+    // 로그인이 안 되어 있으면 로그인 페이지로 이동
+    if( !req.session.userid ) {
+        return res.redirect('/users/login');
+    }
+    // 로그인이 되어 있으면 원래 가려던 주소의 코드로 넘어간다
+    next();
+});
+
 //라우팅 설정
 router.route('/write')
 .get((req,res)=>{
