@@ -16,11 +16,6 @@ const app = express();
 //포트 설정
 const PORT = Number(process.env.PORT) || 3000;
 
-app.get('/', (req,res) => {
-    res.status(200);
-    res.send('myWebBoard');
-});
-
 // 뷰 엔진 설정
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -43,6 +38,15 @@ app.use(session({
     }
 
 }));
+
+// 첫 화면 : 로그인 되어 있으면 게시판 목록, 아니면 로그인 페이지로 이동
+// (세션을 읽어야 하므로 세션 설정 아래에 둔다)
+app.get('/', (req,res) => {
+    if( req.session.userid ) {
+        return res.redirect('/board/list');
+    }
+    return res.redirect('/users/login');
+});
 
 // 라우터 미들웨어 등록
 app.use('/users', require('./routes/userRoutes'));
