@@ -1,6 +1,648 @@
-/* myWebBoard 공통 스타일 파일
-   모든 화면(views/*.ejs)의 head 에서 이 파일을 불러온다.
-   실제 디자인은 CSS 단계에서 여기에 채운다. */
+/* ============================================================
+   myWebBoard 디자인 (버건디)
+   이 파일 하나로 모든 화면을 꾸민다. 화면(EJS)에는 class 이름만 적는다.
 
-/* 글보기의 내용 칸 : 입력한 줄바꿈과 빈칸을 그대로 보여 준다 (pre-wrap = 줄바꿈 유지 + 칸이 좁으면 자동 줄바꿈) */
+   순서
+    0. 웹폰트 받아오기        7. 글 목록
+    1. 색과 크기 변수         8. 페이지 번호
+    2. 바탕과 기본 글자       9. 검색창
+    3. 공통 머리말           10. 입력 화면 (로그인, 회원가입, 글쓰기, 글수정)
+    4. 제목                  11. 글보기
+    5. 버튼                  12. 댓글
+    6. 입력 칸               13. 안내 화면
+                             14. 휴대폰 폭 (600px 이하)
+   ============================================================ */
+
+/* 0. 웹폰트 Pretendard 받아오기
+      @import 는 다른 규칙보다 먼저, 파일 맨 위에 있어야 한다.
+      받아오지 못하면 body 의 글꼴 목록에서 다음 글꼴(맥·윈도우 기본 글꼴)로 넘어간다. */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+/* 1. 색과 크기 변수 : 여기 값만 바꾸면 모든 화면이 같이 바뀐다. 쓸 때는 var(--main) 처럼 쓴다 */
+:root {
+    --main: #79243B;        /* 버건디 : 로고, 누르는 버튼, 지금 페이지 번호 */
+    --main-dark: #5F1C2E;   /* 버튼에 마우스를 올렸을 때 */
+    --text: #282629;        /* 기본 글자 */
+    --sub: #646165;         /* 작성자, 날짜, 조회 같은 보조 글자 */
+    --bg: #FFFFFF;          /* 바탕 */
+    --face: #F7F6F5;        /* 표 머리, 마우스를 올린 줄 */
+    --line: #DEDCDE;        /* 줄 사이 구분선 */
+    --edge: #8A878B;        /* 입력 칸과 테두리 버튼의 테두리 (구분선보다 진하게) */
+    --danger: #B32020;      /* 삭제 */
+    --danger-dark: #8F1A1A; /* 삭제 버튼에 마우스를 올렸을 때 */
+    --radius: 4px;          /* 모서리 */
+}
+
+/* 2. 바탕과 기본 글자 */
+* {
+    box-sizing: border-box;     /* width 에 padding 과 border 까지 포함해서 계산한다 */
+}
+body {
+    max-width: 1008px;          /* 본문 960px + 좌우 여백 24px 씩 */
+    margin: 0 auto;             /* 가운데 정렬 */
+    padding: 0 24px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    word-break: keep-all;       /* 한글을 글자 중간이 아니라 띄어쓰기에서 줄바꿈한다 */
+}
+a {
+    color: var(--main);
+}
+table {
+    width: 100%;
+    border-collapse: collapse;  /* 칸 사이 틈을 없애 선이 한 줄로 보이게 한다 */
+}
+/* 키보드(Tab)로 옮겨 다닐 때 지금 위치를 선으로 보여 준다 */
+:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 2px;
+}
+
+/* 3. 공통 머리말 (header.ejs) : 왼쪽에 로고, 오른쪽에 이름과 로그아웃 */
+.header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;            /* 이름이 길면 다음 줄로 넘긴다 */
+    gap: 8px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+.site-name {
+    margin-right: auto;         /* 남는 공간을 로고 오른쪽에 몰아서 나머지를 오른쪽 끝으로 민다 */
+    padding: 6px 0;
+    color: var(--main);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 32px;
+    text-decoration: none;
+}
+.header span {
+    font-size: 14px;
+    overflow-wrap: anywhere;    /* 띄어쓰기 없는 긴 이름·아이디도 칸 안에서 줄을 바꾼다 */
+}
+
+/* 4. 제목 */
+h1 {
+    margin: 40px 0 16px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+h3 {
+    margin: 48px 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+/* 글 목록 : 제목은 왼쪽, [글쓰기]는 오른쪽 */
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 40px 0 16px;
+}
+.page-head h1 {
+    margin: 0;
+}
+
+/* 5. 버튼
+      기본(버건디로 채움) : 등록, 로그인, 검색처럼 그 화면에서 가장 중요한 동작
+      .line (흰 바탕 + 회색 테두리) : 초기화, 취소, 목록, 로그아웃
+      .danger (흰 바탕 + 빨간 테두리) : 삭제로 가는 버튼
+      .danger-fill (빨강으로 채움) : 글삭제 확인 화면의 마지막 [삭제] 하나에만
+      높이는 위아래 여백 10 + 글자 줄 22 + 위아래 테두리 2 = 44px (손가락으로 누르기 쉬운 크기) */
+.btn,
+button,
+input[type="submit"],
+input[type="reset"] {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 1px solid var(--main);
+    border-radius: var(--radius);
+    background: var(--main);
+    color: #FFFFFF;
+    font-family: inherit;       /* 버튼도 본문과 같은 글꼴을 쓰게 한다 */
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 22px;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.btn:hover,
+button:hover,
+input[type="submit"]:hover {
+    border-color: var(--main-dark);
+    background: var(--main-dark);
+}
+.btn.line,
+input[type="reset"] {
+    border-color: var(--edge);
+    background: #FFFFFF;
+    color: var(--text);
+}
+.btn.danger,
+.comments input[type="submit"] {
+    border-color: var(--danger);
+    background: #FFFFFF;
+    color: var(--danger);
+}
+.btn.line:hover,
+.btn.danger:hover,
+input[type="reset"]:hover,
+.comments input[type="submit"]:hover {
+    background: var(--face);
+}
+input.danger-fill {
+    border-color: var(--danger);
+    background: var(--danger);
+}
+input.danger-fill:hover {
+    border-color: var(--danger-dark);
+    background: var(--danger-dark);
+}
+
+/* 6. 입력 칸 */
+input[type="text"],
+input[type="password"],
+select,
+textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    background: #FFFFFF;
+    color: var(--text);
+    font-family: inherit;       /* textarea 는 따로 정하지 않으면 본문과 다른 글꼴로 나온다 */
+    font-size: 16px;
+    line-height: 1.5;
+}
+textarea {
+    display: block;
+    resize: vertical;           /* 크기 조절은 세로로만 */
+}
+::placeholder {
+    color: var(--sub);
+}
+
+/* 7. 글 목록 (list.ejs 의 table.list)
+      칸 순서 : 1 글번호, 2 작성자, 3 제목, 4 작성일, 5 조회
+      nth-child(3) 은 '세 번째 칸'이라는 뜻이다 */
+.list {
+    table-layout: fixed;        /* 아래에 적은 칸 폭(%)을 그대로 지키게 한다 */
+    border-top: 2px solid var(--text);
+}
+.list th,
+.list td {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+}
+.list th {
+    background: var(--face);
+    font-size: 15px;
+    font-weight: 500;
+}
+.list th:nth-child(1) { width: 9%; }
+.list th:nth-child(2) { width: 13%; }
+.list th:nth-child(3) { width: 50%; }
+.list th:nth-child(4) { width: 20%; }
+.list th:nth-child(5) { width: 8%; }
+.list td {
+    color: var(--sub);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;     /* 숫자 폭을 모두 같게 해서 날짜가 줄마다 가지런하게 보인다 */
+    overflow-wrap: anywhere;    /* 아이디나 제목이 길면 칸 안에서 줄을 바꾼다 */
+}
+/* 제목 칸 : 왼쪽 정렬. 칸 전체를 누를 수 있게 여백을 링크(a) 쪽에 준다 */
+.list th:nth-child(3) {
+    text-align: left;
+}
+.list td:nth-child(3) {
+    padding: 0;
+    font-size: 16px;
+    text-align: left;
+}
+.list td:nth-child(3) a {
+    display: block;
+    padding: 12px 8px;
+    color: var(--text);
+    text-decoration: none;
+}
+.list td:nth-child(3) a:hover {
+    color: var(--main);
+    text-decoration: underline;
+}
+/* 마우스를 올린 줄은 바탕을 살짝 바꾼다 */
+.list tr:hover td {
+    background: var(--face);
+}
+/* 글이나 댓글이 하나도 없을 때의 안내 칸 */
+.list td.empty,
+.comments td.empty {
+    padding: 56px 8px;
+    background: var(--bg);
+    color: var(--sub);
+    font-size: 16px;
+    text-align: center;
+}
+
+/* 8. 페이지 번호 (table.paging) : 가운데에 놓고, 지금 페이지(b)에만 버건디 밑줄 */
+.paging {
+    width: auto;
+    margin: 24px auto 0;
+}
+.paging td {
+    padding: 0;
+    text-align: center;
+}
+.paging a,
+.paging b {
+    display: inline-block;
+    min-width: 44px;
+    padding: 0 8px;
+    border-bottom: 2px solid transparent;   /* 밑줄 자리를 미리 잡아 글자 높이를 맞춘다 */
+    color: var(--text);
+    font-weight: 400;
+    line-height: 42px;
+    text-decoration: none;
+}
+.paging b {
+    border-bottom-color: var(--main);
+    color: var(--main);
+    font-weight: 700;
+}
+.paging a:hover {
+    color: var(--main);
+}
+
+/* 9. 검색창 (form.search) : 페이지 번호 아래 가운데 */
+.search {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0 0;
+}
+.search select {
+    width: 110px;
+}
+.search input[type="text"] {
+    width: 320px;
+}
+/* 글자로 된 링크(전체 목록, 회원가입, 로그인)도 누르는 높이가 44px 가 되게 위아래 여백을 준다 */
+.search a,
+.narrow p a {
+    display: inline-block;
+    padding: 10px 4px;
+    line-height: 24px;
+}
+
+/* 10. 입력 화면 (table.form) : 로그인, 회원가입, 글쓰기, 글수정
+       왼쪽 칸은 항목 이름, 오른쪽 칸은 입력 칸. 마지막 줄은 버튼 */
+.narrow {
+    max-width: 440px;           /* 로그인, 회원가입, 안내 화면은 좁게 가운데로 */
+    margin: 0 auto;
+}
+.form td {
+    padding: 8px 0;
+    vertical-align: top;
+}
+.form td:first-child {
+    width: 96px;
+    padding-top: 17px;          /* 이름 글자가 입력 칸의 가운데 높이에 오게 한다 */
+    font-size: 15px;
+    font-weight: 500;
+}
+/* 글쓰기·글수정의 작성자 : 고칠 수 없는 값이라 회색으로 */
+.form td.fixed {
+    padding-top: 17px;
+    color: var(--sub);
+}
+/* 마지막 줄 : 버튼을 오른쪽에 */
+.form tr:last-child td {
+    padding-top: 16px;
+    text-align: right;
+}
+/* 초기화·취소 버튼과 그 옆 버튼 사이를 8px 띄운다 (잘못 누르지 않게) */
+.form input[type="reset"] {
+    margin-right: 8px;
+}
+
+/* 11. 글보기 (table.view)
+       줄 순서 : 1 제목, 2 작성자, 3 작성일, 4 조회, 5 내용 */
+.view {
+    border-top: 2px solid var(--text);
+}
+.view td {
+    padding: 2px 8px;
+    color: var(--sub);
+    font-size: 14px;
+    vertical-align: top;
+}
+.view td:first-child {
+    width: 112px;               /* 항목 이름 칸 (댓글의 작성자 칸과 같은 폭 → 글 내용과 댓글 내용의 왼쪽 끝이 맞는다) */
+}
+/* 제목 줄 : 본문보다 크게 */
+.view tr:nth-child(1) td {
+    padding: 16px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;     /* '제목' 이름표를 큰 글자의 가운데 높이에 맞춘다 */
+}
+.view tr:nth-child(1) td:nth-child(2) {
+    padding: 13px 8px;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+/* 작성자 ~ 조회 : 세 줄을 한 묶음으로 보이게 사이 선을 두지 않는다 */
+.view tr:nth-child(2) td {
+    padding-top: 14px;
+}
+.view tr:nth-child(4) td {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+}
+/* 내용 줄 */
+.view tr:nth-child(5) td {
+    padding: 28px 8px 48px;
+    border-bottom: 1px solid var(--line);
+}
+.view td.content {
+    color: var(--text);
+    font-size: 16px;
+}
+/* 글 내용과 댓글 내용 : 입력한 줄바꿈과 띄어쓰기를 그대로 보여 준다 (9단계에서 넣은 규칙, 그대로 둔다) */
 .content { white-space: pre-wrap; }
+/* 띄어쓰기 없이 긴 글자도 칸 안에서 줄을 바꾼다 */
+td.content {
+    overflow-wrap: anywhere;
+}
+/* 글 아래 버튼 줄 : [목록]은 왼쪽, [수정][삭제]는 오른쪽 */
+.actions {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0 0;
+}
+.actions .btn:first-child {
+    margin-right: auto;
+}
+
+/* 12. 댓글 (table.comments)
+       칸 순서 : 1 작성자, 2 내용, 3 작성일, 4 삭제 버튼 */
+.comments {
+    border-top: 1px solid var(--text);
+}
+.comments td {
+    padding: 14px 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--sub);
+    font-size: 14px;
+    vertical-align: top;
+}
+.comments td:nth-child(1) {
+    width: 112px;
+    color: var(--text);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.comments td:nth-child(2) {
+    color: var(--text);
+    font-size: 16px;
+}
+.comments td:nth-child(3) {
+    width: 170px;
+    white-space: nowrap;
+}
+.comments td:nth-child(4) {
+    width: 72px;
+    padding: 8px 0 8px 8px;
+    text-align: right;
+}
+.comments form {
+    margin: 0;
+}
+/* 댓글 삭제 버튼은 작게 (휴대폰 폭에서는 다시 44px 로 키운다) */
+.comments input[type="submit"] {
+    padding: 5px 12px;
+    font-size: 14px;
+}
+/* 댓글 쓰기 : 입력 칸 아래 오른쪽에 버튼 */
+.comment-form {
+    margin: 16px 0 0;
+    text-align: right;
+}
+.comment-form textarea {
+    margin-bottom: 8px;
+}
+
+/* 13. 안내 화면 (.notice) : 가입 완료, 로그인 실패, 글삭제 확인, 권한 없음 같은 화면
+       아이콘 없이 제목, 구분선, 문구, 버튼만 가운데에 놓는다 */
+.notice {
+    text-align: center;
+}
+.notice h1 {
+    margin-top: 72px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+}
+.notice p {
+    margin: 24px 0;
+}
+
+/* 14. 휴대폰 폭 : 화면 폭이 600px 이하일 때만 아래 규칙을 덧씌운다 */
+@media (max-width: 600px) {
+    body {
+        padding: 0 16px 48px;
+    }
+    /* 머리말 : 로고 26px 은 이름·로그아웃과 한 줄에 들어가지 않아서 줄이고, 간격과 버튼 여백도 줄인다 */
+    .header {
+        gap: 8px 10px;
+    }
+    .site-name {
+        font-size: 20px;
+    }
+    .header .btn {
+        padding: 10px 12px;
+    }
+    h1 {
+        margin-top: 28px;
+        font-size: 24px;
+    }
+    .page-head {
+        margin-top: 28px;
+    }
+
+    /* 글 목록 : 표 머리를 숨기고, 한 줄을 '제목 / 작성자·날짜·조회' 두 줄로 쌓는다
+       표(table)는 칸 배치를 바꿀 수 없어서 block 과 flex 로 바꾼다 */
+    .list,
+    .list tbody {
+        display: block;
+    }
+    .list tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 12px;
+        padding: 0 0 12px;
+        border-bottom: 1px solid var(--line);
+    }
+    .list tr:first-child {
+        display: none;          /* 표 머리 줄 */
+    }
+    .list td {
+        padding: 0;
+        border: 0;
+        text-align: left;
+    }
+    .list td:nth-child(1) {
+        display: none;          /* 글번호 */
+    }
+    .list td:nth-child(3) {
+        order: -1;              /* 제목 칸을 맨 앞으로 */
+        width: 100%;            /* 한 줄을 다 차지해서 나머지 칸은 아래 줄로 내려간다 */
+    }
+    .list td:nth-child(3) a {
+        padding: 12px 0 5px;
+    }
+    .list td:nth-child(5)::before {
+        content: "조회 ";       /* 표 머리가 없으니 숫자 앞에 이름을 붙인다 */
+    }
+    .list td.empty {
+        display: block;
+        width: 100%;
+        padding: 48px 0 36px;
+        text-align: center;
+    }
+
+    /* 페이지 번호 : '이전 + 번호 6개 + 다음'이 한 줄에 들어가게 폭을 40px 로 줄인다 (높이는 44px 그대로) */
+    .paging a,
+    .paging b {
+        min-width: 40px;
+        padding: 0 4px;
+    }
+
+    /* 검색창 : 한 줄에 '종류 + 검색어 + 버튼', 전체 목록 링크는 그 아랫줄 */
+    .search select {
+        flex: 0 0 88px;         /* 늘어나지도 줄어들지도 않고 88px */
+        padding: 9px 6px;
+    }
+    .search input[type="text"] {
+        flex: 1 1 0;            /* 남는 폭을 다 쓴다 */
+        min-width: 120px;
+        width: auto;
+    }
+    .search input[type="submit"] {
+        padding: 10px 14px;
+    }
+    .search a {
+        flex: 0 0 100%;         /* 한 줄을 다 차지해서 아랫줄로 내려간다 */
+        text-align: center;
+    }
+
+    /* 입력 화면 : 항목 이름을 입력 칸 위로 올린다 */
+    .form,
+    .form tbody,
+    .form tr,
+    .form td {
+        display: block;
+    }
+    .form td {
+        padding: 0 0 8px;
+    }
+    .form td:first-child {
+        width: auto;
+        padding: 8px 0 2px;
+    }
+    .form td.fixed {
+        padding: 0 0 8px;
+    }
+
+    /* 글보기 : 항목 이름 칸을 좁히고, 제목과 내용은 이름표 없이 폭 전체로 */
+    .view,
+    .view tbody {
+        display: block;
+    }
+    .view tr {
+        display: flex;
+    }
+    .view td {
+        padding-left: 0;
+        padding-right: 0;
+    }
+    .view td:first-child {
+        flex: 0 0 64px;         /* 늘어나지도 줄어들지도 않고 64px */
+        width: auto;
+    }
+    .view td:nth-child(2) {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    .view tr:nth-child(1) td:first-child {
+        display: none;          /* '제목' 이름표 : 큰 글자라서 없어도 제목인 줄 안다 */
+    }
+    .view tr:nth-child(1) td:nth-child(2) {
+        padding: 12px 0;
+    }
+    .view tr:nth-child(5) td:first-child {
+        display: none;          /* '내용' 이름표 */
+    }
+    .view tr:nth-child(5) td {
+        padding: 24px 0 40px;
+    }
+
+    /* 댓글 : 윗줄에 작성자·날짜·삭제, 아랫줄에 내용 */
+    .comments,
+    .comments tbody {
+        display: block;
+    }
+    .comments tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 12px;
+        padding: 8px 0 14px;
+        border-bottom: 1px solid var(--line);
+    }
+    .comments td {
+        width: auto;
+        padding: 0;
+        border: 0;
+    }
+    .comments td:nth-child(1),
+    .comments td:nth-child(3) {
+        width: auto;
+        line-height: 44px;      /* 삭제 버튼이 없는 줄도 높이를 같게 */
+    }
+    .comments td:nth-child(2) {
+        order: 1;               /* 내용을 맨 뒤(아랫줄)로 */
+        width: 100%;
+    }
+    .comments td:nth-child(4) {
+        width: auto;
+        margin-left: auto;      /* 삭제 버튼을 오른쪽 끝으로 */
+        padding: 0;
+    }
+    .comments input[type="submit"] {
+        padding: 10px 14px;     /* 다시 44px 높이로 */
+    }
+    .comments td.empty {
+        width: 100%;
+        padding: 32px 0 24px;
+        line-height: 1.7;
+        text-align: center;
+    }
+
+    .notice h1 {
+        margin-top: 40px;
+    }
+}

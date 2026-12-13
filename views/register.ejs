@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,10 +8,12 @@
 </head>
 <body>
     <%- include('header') %>
+    <%# narrow : 폭을 좁혀 가운데에 놓는 상자 (style.css 의 .narrow) %>
+    <div class="narrow">
     <h1>회원가입</h1>
     <%# maxlength : DB 열 길이(아이디·이름 20, email 50)보다 길게 입력하지 못하게 한다 (DB는 길이를 넘으면 오류를 낸다) %>
     <form name="reg" action="" method="post">
-        <table>
+        <table class="form">
             <tr>
                 <td>아이디</td>
                 <td><input type="text" name="userid" placeholder="사용할 아이디 입력" maxlength="20" required></td>
@@ -34,5 +36,6 @@
         </table>
     </form>
     <p>이미 회원이면 <a href="/users/login">로그인</a></p>
+    </div>
 </body>
 </html>

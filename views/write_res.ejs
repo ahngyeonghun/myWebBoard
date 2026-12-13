@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,8 @@
 </head>
 <body>
     <%- include('header') %>
+    <%# narrow notice : 안내 문구를 화면 가운데에 놓는 상자 (style.css 의 .narrow, .notice) %>
+    <div class="narrow notice">
     <h1>글쓰기</h1>
     <% if( error ) { %>
         <p>글 등록 오류 입니다.</p>
@@ -16,6 +18,7 @@
         <p>글이 정상적으로 등록되었습니다.</p>
         <button onclick="location.href='/board/list'">목록</button>
     <% } %>
+    </div>
 
     
 

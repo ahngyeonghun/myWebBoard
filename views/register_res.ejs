@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,8 @@
 </head>
 <body>
     <%- include('header') %>
+    <%# narrow notice : 안내 문구를 화면 가운데에 놓는 상자 (style.css 의 .narrow, .notice) %>
+    <div class="narrow notice">
     <h1>회원가입</h1>
     <% if( error ) { %>
         <p><%= msg %></p>
@@ -16,6 +18,7 @@
         <p><%= name %>님, 가입을 환영합니다!</p>
         <button onclick="location.href='/users/login'">로그인하기</button>
     <% } %>
+    </div>
 
     
 

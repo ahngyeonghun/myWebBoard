@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,9 +8,11 @@
 </head>
 <body>
     <%- include('header') %>
+    <%# narrow : 폭을 좁혀 가운데에 놓는 상자 (style.css 의 .narrow) %>
+    <div class="narrow">
     <h1>로그인</h1>
     <form name="reg" action="" method="post">
-        <table>
+        <table class="form">
             <tr>
                 <td>아이디</td>
                 <td><input type="text" name="userid" placeholder=" 아이디 입력" required></td>
@@ -25,5 +27,6 @@
         </table>
     </form>
     <p>아직 회원이 아니면 <a href="/users/reg">회원가입</a></p>
+    </div>
 </body>
 </html>

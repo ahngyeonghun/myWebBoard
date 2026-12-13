@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,13 +8,16 @@
 </head>
 <body>
     <%- include('header') %>
+    <%# narrow notice : 안내 문구를 화면 가운데에 놓는 상자 (style.css 의 .narrow, .notice) %>
+    <div class="narrow notice">
     <h1>글수정</h1>
     <% if( error ) { %>
-        <p style="color: red;"> 글 수정 오류 입니다. </p>
+        <p> 글 수정 오류 입니다. </p>
         <button onclick="history.go(-1)">돌아가기</button>
     <% } else { %>
-        <p style="color: green;"> 글이 수정되었습니다. </p>
+        <p> 글이 수정되었습니다. </p>
         <button onclick="location.href='/board/list'">목록</button>
     <% } %>
+    </div>
 </body>
 </html>

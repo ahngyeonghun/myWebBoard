@@ -1,37 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title> 게시판 </title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<style>
-    table { width : 600px; }
-</style>
 <body>
     <%- include('header') %>
-    <h1> 게시판 </h1>
-    <p><a href="/board/write">[글쓰기]</a></p>
-    <%# 검색창 : get 방식이라 [검색]을 누르면 주소가 /board/list?type=title&keyword=검색어 가 된다 %>
-    <%# 검색한 뒤에도 고른 칸(제목/작성자)과 검색어가 그대로 남아 있게 한다 %>
-    <form action="/board/list" method="get">
-        <select name="type">
-            <option value="title" <%= type == 'title' ? 'selected' : '' %>>제목</option>
-            <option value="userid" <%= type == 'userid' ? 'selected' : '' %>>작성자</option>
-        </select>
-        <input type="text" name="keyword" value="<%= keyword %>">
-        <input type="submit" value="검색">
-        <%# 검색 중일 때만 전체 목록으로 돌아가는 링크를 보여 준다 %>
-        <% if( keyword != '' ) { %>
-        <a href="/board/list">[전체 목록]</a>
-        <% } %>
-    </form>
-    <table>
+    <%# page-head : 제목은 왼쪽, [글쓰기] 버튼은 오른쪽에 놓는 묶음 (배치는 style.css 의 .page-head) %>
+    <div class="page-head">
+        <h1>게시판</h1>
+        <a class="btn" href="/board/write">글쓰기</a>
+    </div>
+    <table class="list">
         <tr>
             <th>글번호</th>
             <th>작성자</th>
-            <th>제 목</th>
+            <th>제목</th>
             <th>작성일</th>
             <th>조회</th>
         </tr>
@@ -49,7 +35,7 @@
        <%# 글이 하나도 없으면 안내 문구를 보여 준다 %>
        <% if( rows.length == 0 ) { %>
         <tr>
-            <td colspan="5">글이 없습니다.</td>
+            <td colspan="5" class="empty">글이 없습니다.</td>
         </tr>
        <% } %>
     </table>
@@ -58,11 +44,11 @@
         let next = Number(page) +1;
     %>
 
-    <table>
+    <table class="paging">
         <tr>
             <td>
                 <% if(prev >= 0 ) { %>
-                <a href="/board/list/<%= prev %><%= search %>">[이전]</a>
+                <a href="/board/list/<%= prev %><%= search %>">이전</a>
                 <% } %>
             </td>
             <td>
@@ -79,10 +65,26 @@
             </td>
             <td>
                 <% if( next < totalPage ) { %>
-                <a href="/board/list/<%= next %><%= search %>">[다음]</a>
+                <a href="/board/list/<%= next %><%= search %>">다음</a>
                 <% } %>
             </td>
         </tr>
     </table>
+
+    <%# 검색창은 페이지 번호 아래에 둔다 %>
+    <%# 검색창 : get 방식이라 [검색]을 누르면 주소가 /board/list?type=title&keyword=검색어 가 된다 %>
+    <%# 검색한 뒤에도 고른 칸(제목/작성자)과 검색어가 그대로 남아 있게 한다 %>
+    <form class="search" action="/board/list" method="get">
+        <select name="type">
+            <option value="title" <%= type == 'title' ? 'selected' : '' %>>제목</option>
+            <option value="userid" <%= type == 'userid' ? 'selected' : '' %>>작성자</option>
+        </select>
+        <input type="text" name="keyword" value="<%= keyword %>">
+        <input type="submit" value="검색">
+        <%# 검색 중일 때만 전체 목록으로 돌아가는 링크를 보여 준다 %>
+        <% if( keyword != '' ) { %>
+        <a href="/board/list">전체 목록</a>
+        <% } %>
+    </form>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,10 +11,10 @@
     <h1>글수정</h1>
     <%# 제목의 maxlength : DB 제목 열 길이(256)보다 길게 입력하지 못하게 한다 %>
     <form name="edit" action="" method="post">
-        <table>
+        <table class="form">
             <tr>
                 <td>작성자</td>
-                <td><%= row.userid %></td>
+                <td class="fixed"><%= row.userid %></td>
             </tr>
             <tr>
                 <td>제목</td>
@@ -25,7 +25,7 @@
                 <td><textarea name="content" cols="30" rows="10" required><%= row.content %></textarea></td>
             </tr>
             <tr>
-                <td colspan="2"><input type="reset" value="취소" onclick="history.go(-1)"> <input type="submit" value="등록"></td>
+                <td colspan="2"><input type="reset" value="취소" onclick="history.go(-1)"><input type="submit" value="등록"></td>
             </tr>
         </table>
     </form>

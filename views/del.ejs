@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,12 +8,15 @@
 </head>
 <body>
     <%- include('header') %>
-    <h1>글삭제</h1>    
+    <%# narrow notice : 안내 문구를 화면 가운데에 놓는 상자 (style.css 의 .narrow, .notice) %>
+    <div class="narrow notice">
+    <h1>글삭제</h1>
     <form name="del" action="" method="post">
         <p>정말 삭제하시겠습니까?</p>
         <input type="reset" onclick="history.go(-1)" value="취소">
-        <input type="submit" value="삭제">
+        <input class="danger-fill" type="submit" value="삭제">
     
     </form>
+    </div>
 </body>
 </html>
