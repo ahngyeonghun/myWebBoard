@@ -1,3 +1,6 @@
 /* myWebBoard 공통 스타일 파일
    모든 화면(views/*.ejs)의 head 에서 이 파일을 불러온다.
    실제 디자인은 CSS 단계에서 여기에 채운다. */
+
+/* 글보기의 내용 칸 : 입력한 줄바꿈과 빈칸을 그대로 보여 준다 (pre-wrap = 줄바꿈 유지 + 칸이 좁으면 자동 줄바꿈) */
+.content { white-space: pre-wrap; }

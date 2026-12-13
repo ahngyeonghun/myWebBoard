@@ -18,8 +18,9 @@ router.route('/reg')
     const dbConn = require('../db/dbConnect');
     // 아이디 중복 여부 확인
     try{
-        let sql =`select * from user where userid='${userid}'`;
-        let [rows] = await dbConn.query(sql);
+        // 값은 ? 자리에 따로 넘긴다 (작은따옴표가 들어와도 SQL 이 깨지지 않는다)
+        let sql =`select * from user where userid=?`;
+        let [rows] = await dbConn.query(sql, [userid]);
         if( rows.length > 0) {
             console.error('중복 아이디')
             return res.render('register_res', {error : true, msg: '이미사용중인 아이디 입니다.' });
@@ -30,8 +31,9 @@ router.route('/reg')
     }
     // 사용자 추가
     try{
-        let sql = `insert into user values('${userid}', password('${passwd}'),'${name}','${email}' ,now())`;
-        let [results] = await dbConn.query(sql);
+        // 이름에 작은따옴표가 있어도(예: O'Neil) 가입된다
+        let sql = `insert into user values(?, password(?), ?, ?, now())`;
+        let [results] = await dbConn.query(sql, [userid, passwd, name, email]);
         console.log('사용자 등록 성공:', results);
         return res.render('register_res', {error:false, name : name});
     } catch(err) {

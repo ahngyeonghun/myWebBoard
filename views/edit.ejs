@@ -9,6 +9,7 @@
 <body>
     <%- include('header') %>
     <h1>글수정</h1>
+    <%# 제목의 maxlength : DB 제목 열 길이(256)보다 길게 입력하지 못하게 한다 %>
     <form name="edit" action="" method="post">
         <table>
             <tr>
@@ -17,7 +18,7 @@
             </tr>
             <tr>
                 <td>제목</td>
-                <td><input type="text" name="title" placeholder="제목 입력" value="<%= row.title %>" required></td>
+                <td><input type="text" name="title" placeholder="제목 입력" value="<%= row.title %>" maxlength="256" required></td>
             </tr>
             <tr>
                 <td>내용</td>

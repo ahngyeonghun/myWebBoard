@@ -148,11 +148,7 @@ router.route(`/view/:idx`)
     if( idx < 0 ) return res.render('msg', {message: '글이 존재하지 않습니다.'});
     // db 연결
     let dbConn = require('../db/dbConnect');
-    
-    function nl12br(str){
-        if(typeof str !== 'string' ) return str;
-        return str.replace(/\n/g, '<br>');
-    }
+    // (줄바꿈을 <br> 로 바꾸던 nl12br 은 뺐다. 줄바꿈은 style.css 의 white-space: pre-wrap 으로 보여 준다)
 
     try{
         // 조회수 올리기 : 글쓴이가 아닐 때만 1 올린다
@@ -163,9 +159,7 @@ router.route(`/view/:idx`)
         let sql = `select * from board where idx = ?`;
         let [rows] = await dbConn.query(sql, [idx]);
         if(rows.length == 0 ) return res.render('msg', {message: '글이 존재하지 않습니다.'});// 안내 화면(msg.ejs)으로 보여 준다
-        
-        // 줄바꿈 처리
-        rows[0].content = nl12br(rows[0].content);
+
         return res.render('view', { row: rows[0]});
     }catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
