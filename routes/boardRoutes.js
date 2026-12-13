@@ -150,11 +150,18 @@ router.route(`/view/:idx`)
     let dbConn = require('../db/dbConnect');
     // (줄바꿈을 <br> 로 바꾸던 nl12br 은 뺐다. 줄바꿈은 style.css 의 white-space: pre-wrap 으로 보여 준다)
 
+    // 댓글을 등록·삭제한 뒤 이 글로 돌아온 것인지 (댓글 라우터가 세션에 글번호를 적어 둔다)
+    // 한 번 확인하면 바로 지운다 → 다음에 이 글을 새로 열 때는 조회수가 다시 오른다
+    let fromComment = (req.session.noHitIdx == idx);
+    req.session.noHitIdx = null;
+
     try{
-        // 조회수 올리기 : 글쓴이가 아닐 때만 1 올린다
+        // 조회수 올리기 : 글쓴이가 아닐 때만 1 올린다 (댓글을 쓰고 돌아온 것이면 올리지 않는다)
         // 글을 읽기 전에 먼저 올려야 늘어난 조회수가 이 화면에 바로 보인다
-        let hitSql = `update board set hit = hit + 1 where idx = ? and userid != ?`;
-        await dbConn.query(hitSql, [idx, req.session.userid]);
+        if( !fromComment ) {
+            let hitSql = `update board set hit = hit + 1 where idx = ? and userid != ?`;
+            await dbConn.query(hitSql, [idx, req.session.userid]);
+        }
         // 글 읽기
         let sql = `select * from board where idx = ?`;
         let [rows] = await dbConn.query(sql, [idx]);
@@ -271,7 +278,8 @@ router.route('/comment/:idx')
         // 댓글 저장 : 값은 ? 자리에 따로 넘긴다
         let sql = `insert into comment (board_idx, userid, content, reg_date) values(?, ?, ?, now())`;
         await dbConn.query(sql, [idx, req.session.userid, content]);
-        // 등록하면 그 글보기로 돌아간다
+        // 등록하면 그 글보기로 돌아간다 (글을 새로 연 것이 아니므로 조회수는 올리지 않게 표시해 둔다)
+        req.session.noHitIdx = idx;
         return res.redirect('/board/view/' + idx);
     } catch(err) {
         console.error('댓글 등록 오류:', err);
@@ -296,7 +304,8 @@ router.route('/comment/del/:idx')
             return res.render('msg', {message: '댓글 작성자만 삭제할 수 있습니다.'});
         }
         await dbConn.query(`delete from comment where idx = ?`, [idx]);
-        // 지우면 그 댓글이 달려 있던 글보기로 돌아간다
+        // 지우면 그 댓글이 달려 있던 글보기로 돌아간다 (조회수는 올리지 않게 표시해 둔다)
+        req.session.noHitIdx = rows[0].board_idx;
         return res.redirect('/board/view/' + rows[0].board_idx);
     } catch(err) {
         console.error('댓글 삭제 오류:', err);
