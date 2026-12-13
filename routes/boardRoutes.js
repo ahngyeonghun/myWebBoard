@@ -160,7 +160,10 @@ router.route(`/view/:idx`)
         let [rows] = await dbConn.query(sql, [idx]);
         if(rows.length == 0 ) return res.render('msg', {message: '글이 존재하지 않습니다.'});// 안내 화면(msg.ejs)으로 보여 준다
 
-        return res.render('view', { row: rows[0]});
+        // 이 글에 달린 댓글 읽기 (먼저 쓴 댓글이 위에 오게)
+        let commentSql = `select * from comment where board_idx = ? order by idx asc`;
+        let [comments] = await dbConn.query(commentSql, [idx]);
+        return res.render('view', { row: rows[0], comments: comments});
     }catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
         return res.status(400).send('글 조회 오류');
@@ -234,6 +237,9 @@ router.route('/del/:idx')
         if( !row ) return;
         let sql = `delete from board where idx = ?`;
         let [results] = await dbConn.query(sql, [row.idx]);
+        // 그 글에 달린 댓글도 함께 지운다
+        let commentSql = `delete from comment where board_idx = ?`;
+        await dbConn.query(commentSql, [row.idx]);
         // 삭제에 성공하면 적어 둔 목록 주소(원래 보던 페이지)로 이동
         // 그 페이지가 없어졌으면 목록에서 마지막 페이지로 바꿔 보여 준다
         return res.redirect(res.locals.listUrl);
@@ -241,6 +247,60 @@ router.route('/del/:idx')
         console.error('업데이트 쿼리 실행 오류:', err);
         return res.render('del_res',{error:true});
 
+    }
+});
+
+// 댓글 등록 : 글보기 아래의 댓글 입력 칸에서 보낸다 (주소의 번호 = 어느 글의 댓글인지)
+router.route('/comment/:idx')
+.post(async (req, res)=>{
+    // 글번호가 0 이상의 정수가 아니면 SQL 을 실행하지 않는다
+    let idx = toNumber(req.params.idx);
+    if( idx < 0 ) return res.render('msg', {message: '글이 존재하지 않습니다.'});
+    // post data 얻기 : 내용만 받는다 (작성자는 세션의 로그인 아이디)
+    const {content} = req.body;
+    // 내용이 없거나 빈칸뿐이면 등록하지 않는다
+    if( typeof content != 'string' || content.trim() == '' ) {
+        return res.status(400).send('필수값이 입력되지 않았습니다.');
+    }
+    //  mysql 모듈 불러오기
+    const dbConn = require('../db/dbConnect');
+    try{
+        // 그 글이 있는지 확인 (없는 글에는 댓글을 달지 않는다)
+        let [rows] = await dbConn.query(`select idx from board where idx = ?`, [idx]);
+        if( rows.length == 0 ) return res.render('msg', {message: '글이 존재하지 않습니다.'});
+        // 댓글 저장 : 값은 ? 자리에 따로 넘긴다
+        let sql = `insert into comment (board_idx, userid, content, reg_date) values(?, ?, ?, now())`;
+        await dbConn.query(sql, [idx, req.session.userid, content]);
+        // 등록하면 그 글보기로 돌아간다
+        return res.redirect('/board/view/' + idx);
+    } catch(err) {
+        console.error('댓글 등록 오류:', err);
+        return res.status(400).send('댓글 등록 오류');
+    }
+});
+
+// 댓글 삭제 : 댓글 작성자만 지울 수 있다 (주소의 번호 = 댓글 번호)
+router.route('/comment/del/:idx')
+.post(async (req, res)=>{
+    // 댓글 번호가 0 이상의 정수가 아니면 SQL 을 실행하지 않는다
+    let idx = toNumber(req.params.idx);
+    if( idx < 0 ) return res.render('msg', {message: '댓글이 존재하지 않습니다.'});
+    //  mysql 모듈 불러오기
+    const dbConn = require('../db/dbConnect');
+    try{
+        // 그 댓글이 있는지
+        let [rows] = await dbConn.query(`select * from comment where idx = ?`, [idx]);
+        if( rows.length == 0 ) return res.render('msg', {message: '댓글이 존재하지 않습니다.'});
+        // DB 에 저장된 댓글 작성자와 로그인한 아이디가 같은지 (글의 작성자 검사와 같은 방법)
+        if( rows[0].userid != req.session.userid ) {
+            return res.render('msg', {message: '댓글 작성자만 삭제할 수 있습니다.'});
+        }
+        await dbConn.query(`delete from comment where idx = ?`, [idx]);
+        // 지우면 그 댓글이 달려 있던 글보기로 돌아간다
+        return res.redirect('/board/view/' + rows[0].board_idx);
+    } catch(err) {
+        console.error('댓글 삭제 오류:', err);
+        return res.status(400).send('댓글 삭제 오류');
     }
 });
 

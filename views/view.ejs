@@ -48,5 +48,39 @@
                 <td colspan="2"><a href="<%= listUrl %>">[목록]</a></td>
             </tr>
         </table>
+
+        <%# 댓글 목록 : comments 는 라우터에서 이 글의 댓글을 읽어 넘겨준다 %>
+        <h3>댓글 <%= comments.length %>개</h3>
+        <table>
+            <% for(let i = 0 ; i < comments.length ; i++ ) {
+                let comment = comments[i];
+            %>
+            <tr>
+                <td><%= comment.userid %></td>
+                <%# 댓글 내용도 '='로 출력해서 태그가 글자로 보이게 한다. 줄바꿈은 글 내용과 같은 class="content" %>
+                <td class="content"><%= comment.content %></td>
+                <td><%= comment.reg_date %></td>
+                <td>
+                    <%# 자기 댓글에만 [삭제]를 보여 준다. 누르면 한 번 더 묻고(confirm), 확인을 누르면 post 로 보낸다 %>
+                    <% if( comment.userid == loginId ) { %>
+                    <form action="/board/comment/del/<%= comment.idx %>" method="post" onsubmit="return confirm('댓글을 삭제할까요?')">
+                        <input type="submit" value="삭제">
+                    </form>
+                    <% } %>
+                </td>
+            </tr>
+            <% } %>
+            <% if( comments.length == 0 ) { %>
+            <tr>
+                <td colspan="4">댓글이 없습니다.</td>
+            </tr>
+            <% } %>
+        </table>
+
+        <%# 댓글 쓰기 : 내용만 보낸다. 작성자는 서버에서 세션의 로그인 아이디로 저장한다 %>
+        <form action="/board/comment/<%= row.idx %>" method="post">
+            <textarea name="content" cols="40" rows="3" placeholder="댓글 입력" required></textarea>
+            <input type="submit" value="댓글 등록">
+        </form>
 </body>
 </html>
