@@ -468,9 +468,13 @@ td.content {
     /* 머리말 : 로고 26px 은 이름·로그아웃과 한 줄에 들어가지 않아서 줄이고, 간격과 버튼 여백도 줄인다 */
     .header {
         gap: 8px 10px;
+        justify-content: flex-end;  /* 이름이 길어 다음 줄로 넘어가도 오른쪽 끝에 붙인다 */
     }
     .site-name {
-        font-size: 20px;
+        font-size: 18px;
+    }
+    .header span {
+        font-size: 13px;
     }
     .header .btn {
         padding: 10px 12px;
