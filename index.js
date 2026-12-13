@@ -43,6 +43,8 @@ app.use(session({
 app.use((req,res,next)=>{
     res.locals.loginId = req.session.userid;
     res.locals.loginName = req.session.name;
+    // 글보기·안내 화면의 [목록]이 갈 주소 : 마지막으로 본 목록 페이지 (적어 둔 게 없으면 첫 페이지)
+    res.locals.listUrl = req.session.listUrl || '/board/list';
     next();
 });
 

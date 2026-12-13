@@ -42,7 +42,8 @@
             </tr>
             <% } %>
             <tr>
-                <td colspan="2"><a href="/board/list">[목록]</a></td>
+                <%# [목록] : 마지막으로 본 목록 페이지로 돌아간다 (listUrl 은 index.js 에서 넣어 준다) %>
+                <td colspan="2"><a href="<%= listUrl %>">[목록]</a></td>
             </tr>
         </table>
 </body>

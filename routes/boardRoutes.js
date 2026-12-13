@@ -81,7 +81,8 @@ router.route('/write')
 // 글 목록 
 router.route('/list{/*page}') // 선택적 파라메터로 page 받기
 .get(async (req, res)=>{
-    let page = req.params.page || 0 ;  //페이지 받기 
+    // 페이지 받기 : 0 이상의 정수가 아니면 (없음, abc, 1.5, 1/2) -1 이 되고, 아래에서 첫 페이지로 바꾼다
+    let page = toNumber(req.params.page);
     // 변수 설정 
     let totalCount = 0;  //전체 글의 수 
     let pageCount = 5;  //피잊 당 글의 수
@@ -95,8 +96,10 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
             let [results] = await dbConn.query(sql);
             totalCount = results[0].cnt;
             totalPage = Math.ceil(totalCount/pageCount);
-            if( page < 0 ) page =0;
+            // 페이지 범위 맞추기 : 너무 크면 마지막 페이지, 0 보다 작으면 첫 페이지
+            // (글이 0개면 마지막 페이지가 -1 이 되므로 0 보다 작은지는 그다음에 검사한다)
             if( page >= totalPage ) page = totalPage -1;
+            if( page < 0 ) page =0;
             offset = page * pageCount; 
     } catch(err) {
         console.error('전체 글수 조회 오류:', err);
@@ -107,6 +110,9 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
     try{
         let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount} `;
         let [rows] = await dbConn.query(sql);
+        // 목록 조회에 성공했으니 지금 보여 주는 목록 주소를 세션에 적어 둔다
+        // (글보기·안내 화면의 [목록]과 수정·삭제 뒤 이동에 쓴다. 실제로 보여 준 페이지 번호로 적는다)
+        req.session.listUrl = '/board/list/' + page;
         return res.render('list', {rows: rows, page: page, totalPage : totalPage});
 
     }
@@ -182,8 +188,8 @@ let idx = req.params.idx;
         if( !row ) return;
         let sql = `update board set title=?, content=? where idx = ?`;
         let [results] = await dbConn.query(sql, [title, content, row.idx]);
-        // 수정에 성공하면 게시판 목록으로 이동
-        return res.redirect('/board/list');
+        // 수정에 성공하면 적어 둔 목록 주소(원래 보던 페이지)로 이동
+        return res.redirect(res.locals.listUrl);
     } catch(err) {
         console.error('업데이트 쿼리 실행 오류:', err);
         return res.render('edit_res',{error:true});
@@ -216,8 +222,9 @@ router.route('/del/:idx')
         if( !row ) return;
         let sql = `delete from board where idx = ?`;
         let [results] = await dbConn.query(sql, [row.idx]);
-        // 삭제에 성공하면 게시판 목록으로 이동
-        return res.redirect('/board/list');
+        // 삭제에 성공하면 적어 둔 목록 주소(원래 보던 페이지)로 이동
+        // 그 페이지가 없어졌으면 목록에서 마지막 페이지로 바꿔 보여 준다
+        return res.redirect(res.locals.listUrl);
     } catch(err) {
         console.error('업데이트 쿼리 실행 오류:', err);
         return res.render('del_res',{error:true});

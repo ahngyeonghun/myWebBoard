@@ -32,6 +32,12 @@
             <td><%= row.hit %></td>
         </tr>
        <% } %>
+       <%# 글이 하나도 없으면 안내 문구를 보여 준다 %>
+       <% if( rows.length == 0 ) { %>
+        <tr>
+            <td colspan="5">글이 없습니다.</td>
+        </tr>
+       <% } %>
     </table>
     <%
         let prev = Number(page) -1;
