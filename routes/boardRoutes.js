@@ -83,6 +83,22 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
 .get(async (req, res)=>{
     // 페이지 받기 : 0 이상의 정수가 아니면 (없음, abc, 1.5, 1/2) -1 이 되고, 아래에서 첫 페이지로 바꾼다
     let page = toNumber(req.params.page);
+    // 검색 조건 받기 : 주소 뒤의 ?type=userid&keyword=kim (검색하지 않으면 keyword 는 빈 글자)
+    let keyword = req.query.keyword;
+    if( typeof keyword != 'string' ) keyword = '';  // 없거나, 같은 이름이 두 번 와서 배열이 된 경우
+    keyword = keyword.trim();                        // 앞뒤 빈칸 지우기 (빈칸만 넣으면 전체 목록)
+    // 검색할 열 : 주소의 type 값을 SQL 에 그대로 넣지 않고, 정해진 두 열 중에서 고른다
+    let type = (req.query.type == 'userid') ? 'userid' : 'title';
+    let where = '';    // 검색 조건 (검색하지 않으면 빈 글자 → 전체 글)
+    let values = [];   // where 의 ? 자리에 넣을 값
+    let search = '';   // 페이지 번호 링크와 [목록] 주소 뒤에 붙일 검색 조건
+    if( keyword != '' ) {
+        where = `where ${type} like ?`;
+        // like 의 % : 앞뒤에 아무 글자가 와도 된다는 뜻 → 검색어가 들어 있는 글
+        values = ['%' + keyword + '%'];
+        // encodeURIComponent : &, %, # 가 든 검색어도 다음 페이지에 그대로 전달되게 바꾼다
+        search = '?type=' + type + '&keyword=' + encodeURIComponent(keyword);
+    }
     // 변수 설정 
     let totalCount = 0;  //전체 글의 수 
     let pageCount = 5;  //피잊 당 글의 수
@@ -91,9 +107,9 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
     // db 연결
     let dbConn = require('../db/dbConnect');
     try{
-        //전체 글의 수 조회
-            let sql = 'select count(*) as cnt from board';
-            let [results] = await dbConn.query(sql);
+        //전체 글의 수 조회 (검색 중이면 검색 조건에 맞는 글의 수)
+            let sql = `select count(*) as cnt from board ${where}`;
+            let [results] = await dbConn.query(sql, values);
             totalCount = results[0].cnt;
             totalPage = Math.ceil(totalCount/pageCount);
             // 페이지 범위 맞추기 : 너무 크면 마지막 페이지, 0 보다 작으면 첫 페이지
@@ -108,12 +124,14 @@ router.route('/list{/*page}') // 선택적 파라메터로 page 받기
     }
     // 페이지 글 목록 조회
     try{
-        let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount} `;
-        let [rows] = await dbConn.query(sql);
+        // 글 수를 셀 때와 같은 where, 같은 값을 쓴다
+        let sql = `select idx, userid, title, reg_date, hit from board ${where} order by idx desc limit ${offset}, ${pageCount} `;
+        let [rows] = await dbConn.query(sql, values);
         // 목록 조회에 성공했으니 지금 보여 주는 목록 주소를 세션에 적어 둔다
         // (글보기·안내 화면의 [목록]과 수정·삭제 뒤 이동에 쓴다. 실제로 보여 준 페이지 번호로 적는다)
-        req.session.listUrl = '/board/list/' + page;
-        return res.render('list', {rows: rows, page: page, totalPage : totalPage});
+        // 검색 중이면 검색 조건도 붙여서, [목록]을 누르면 검색 결과로 돌아온다
+        req.session.listUrl = '/board/list/' + page + search;
+        return res.render('list', {rows: rows, page: page, totalPage : totalPage, type: type, keyword: keyword, search: search});
 
     }
     catch(err) {

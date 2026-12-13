@@ -13,6 +13,20 @@
     <%- include('header') %>
     <h1> 게시판 </h1>
     <p><a href="/board/write">[글쓰기]</a></p>
+    <%# 검색창 : get 방식이라 [검색]을 누르면 주소가 /board/list?type=title&keyword=검색어 가 된다 %>
+    <%# 검색한 뒤에도 고른 칸(제목/작성자)과 검색어가 그대로 남아 있게 한다 %>
+    <form action="/board/list" method="get">
+        <select name="type">
+            <option value="title" <%= type == 'title' ? 'selected' : '' %>>제목</option>
+            <option value="userid" <%= type == 'userid' ? 'selected' : '' %>>작성자</option>
+        </select>
+        <input type="text" name="keyword" value="<%= keyword %>">
+        <input type="submit" value="검색">
+        <%# 검색 중일 때만 전체 목록으로 돌아가는 링크를 보여 준다 %>
+        <% if( keyword != '' ) { %>
+        <a href="/board/list">[전체 목록]</a>
+        <% } %>
+    </form>
     <table>
         <tr>
             <th>글번호</th>
@@ -48,23 +62,24 @@
         <tr>
             <td>
                 <% if(prev >= 0 ) { %>
-                <a href="/board/list/<%= prev %>">[이전]</a>
+                <a href="/board/list/<%= prev %><%= search %>">[이전]</a>
                 <% } %>
             </td>
             <td>
                 <%# 페이지 번호 : 주소의 페이지는 0부터 세고, 화면에는 1부터 보여 준다 %>
                 <%# 지금 보고 있는 페이지는 링크 없이 굵게 보여 준다 %>
+                <%# 링크 뒤의 search : 검색 중이면 검색 조건(?type=…&keyword=…)을 붙여 다른 페이지에서도 검색이 유지되게 한다 %>
                 <% for(let i = 0 ; i < totalPage ; i++ ) { %>
                     <% if( i == page ) { %>
                     <b><%= i + 1 %></b>
                     <% } else { %>
-                    <a href="/board/list/<%= i %>"><%= i + 1 %></a>
+                    <a href="/board/list/<%= i %><%= search %>"><%= i + 1 %></a>
                     <% } %>
                 <% } %>
             </td>
             <td>
                 <% if( next < totalPage ) { %>
-                <a href="/board/list/<%= next %>">[다음]</a>
+                <a href="/board/list/<%= next %><%= search %>">[다음]</a>
                 <% } %>
             </td>
         </tr>
